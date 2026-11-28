@@ -192,10 +192,11 @@ export const VowelChart: React.FC<VowelChartProps> = ({
       </div>
       {/* end flex row */}
       <div className="divider relative top-7"></div>
-      {/* Vowel length modifier table */}
+      {/* Vowel modifiers & diphthongs table */}
       <LengthVowelTable
         selectedVowels={selectedVowels}
         onToggle={handleVowelClick}
+        onPlay={handlePlayAudio}
       />
     </div>
   );

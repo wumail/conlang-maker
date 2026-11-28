@@ -7,6 +7,7 @@ import {
   applySoundChanges,
   buildMacrosFromInventory,
   findMatchingPhonemes,
+  matchesFeatures,
   parseFeatureExpression,
   SCA_BOUNDARY_FEATURE,
   type SCAProsodyContext,
@@ -17,7 +18,12 @@ import {
   serializeSCARuleSetForImport,
 } from "../../src/core/engines/scaImportParser";
 import { newPrefixedId } from "../../src/core/lexicon/ids";
-import { NATURAL_PAIRS, PHONEME_FEATURES } from "../../src/data/ipa_features";
+import {
+  getAllDistinctiveFeatures,
+  getNaturalPair,
+  getPhonemeFeatures,
+  PHONEME_FEATURES,
+} from "../../src/data/ipa_features";
 import type {
   FeatureExpression,
   FeatureReplacement,
@@ -920,27 +926,22 @@ export function registerScaTools(server: McpServer, config: McpConfig): void {
         languageId = invData.languageId;
       }
 
-      const allDistinctFeatures = (): string[] => {
-        const set = new Set<string>();
-        for (const feats of Object.values(PHONEME_FEATURES)) {
-          for (const f of feats) set.add(f);
-        }
-        return Array.from(set).sort();
-      };
+      const allDistinctFeatures = (): string[] => getAllDistinctiveFeatures();
 
       if (args.phoneme !== undefined && args.phoneme.trim().length > 0) {
         const p = args.phoneme.trim();
-        const features = PHONEME_FEATURES[p] ?? null;
+        const features = getPhonemeFeatures(p);
         return {
           mode: "phoneme_lookup" as const,
           phoneme: p,
           known: features !== null,
           features: features ?? [],
-          natural_pair: NATURAL_PAIRS[p] ?? null,
+          natural_pair: getNaturalPair(p) ?? null,
           ...(inventorySet !== null
             ? {
                 language_id: languageId,
-                in_language_inventory: inventorySet.has(p),
+                in_language_inventory:
+                  inventorySet.has(p) || inventorySet.has(p.normalize("NFC")),
                 phonology_revision: languageRevision,
               }
             : {}),
@@ -979,8 +980,11 @@ export function registerScaTools(server: McpServer, config: McpConfig): void {
         };
 
         const matches = findMatchingPhonemes(mergedExpr);
+        const matchSet = new Set(matches);
         const inInventory = inventorySet
-          ? matches.filter((m) => inventorySet.has(m))
+          ? Array.from(inventorySet).filter(
+              (m) => matchSet.has(m) || matchesFeatures(m, mergedExpr),
+            )
           : undefined;
 
         return {

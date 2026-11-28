@@ -21,6 +21,7 @@ import type {
 } from "../../types";
 import { tokenizePhonemes } from "./phonemeTokenizer";
 import { basePhoneme } from "./syllabifier";
+import { getPhonemeFeatures } from "../../data/ipa_features";
 import {
   applyFeatureReplacement,
   matchesFeatures,
@@ -80,11 +81,11 @@ function renderTokens(tokens: readonly BoundedToken[], keepBoundaries: boolean):
   return out;
 }
 
-/** 匹配单音素与特征表达式（先按原音素，再退回基音素） */
+/** 匹配单音素与特征表达式（先按原音素组合特征精确判定，未知时再退回基音素） */
 function matchesFeatureValue(value: string, expr: FeatureExpression): boolean {
+  if (getPhonemeFeatures(value)) return matchesFeatures(value, expr);
   const base = basePhoneme(value);
-  if (matchesFeatures(base, expr)) return true;
-  return base !== value && matchesFeatures(value, expr);
+  return base !== value && matchesFeatures(base, expr);
 }
 
 function matchesToken(

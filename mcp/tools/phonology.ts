@@ -783,14 +783,17 @@ export function registerPhonologyTools(
           };
         }
 
-        const cleaned = stripIpaDelimiters(item);
+        const cleaned = stripIpaDelimiters(item).normalize("NFC");
         const tokens = tokenizePhonemes(cleaned, inventory);
         return {
           input: item,
           cleaned_input: cleaned,
           tokens,
           unknown_tokens: tokens.filter(
-            (t) => t.trim().length > 0 && !inventorySet.has(t),
+            (t) =>
+              t.trim().length > 0 &&
+              !inventorySet.has(t) &&
+              !inventorySet.has(t.normalize("NFC")),
           ),
         };
       });

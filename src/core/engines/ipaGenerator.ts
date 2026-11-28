@@ -5,7 +5,7 @@ import {
   PhonologyConfig,
 } from "../../types";
 import { tokenizePhonemes } from "./phonemeTokenizer";
-import { syllabify } from "./syllabifier";
+import { basePhoneme, syllabify } from "./syllabifier";
 import { pickStressedSyllable } from "./prosody";
 
 const WORD_CHAR_RE = /[\p{L}\p{M}\p{N}]/u;
@@ -670,13 +670,25 @@ function stressPositions(
   const stress = config.phonotactics.stress;
   if (!stress) return [];
   const vowels = new Set(config.phoneme_inventory.vowels);
+  const allInventory = [
+    ...config.phoneme_inventory.consonants,
+    ...config.phoneme_inventory.vowels,
+  ];
   const positions: number[] = [];
   const words = phonemes.matchAll(/[\p{L}\p{M}]+(?:[.·'-][\p{L}\p{M}]+)*/gu);
   for (const match of words) {
     const text = match[0];
     if (/[ˈˌ]/u.test(text)) continue;
-    const tokens = tokenizePhonemes(text, [...vowels]);
-    if (!tokens.some((token) => vowels.has(token))) continue;
+    const tokens = tokenizePhonemes(text, allInventory);
+    if (
+      !tokens.some(
+        (token) =>
+          vowels.has(token) ||
+          vowels.has(basePhoneme(token)) ||
+          token.normalize("NFD").includes("\u0329"),
+      )
+    )
+      continue;
 
     // token 在 text 内的字符起点（用于把音节下标换回字符下标）
     const tokenOffsets: number[] = [];

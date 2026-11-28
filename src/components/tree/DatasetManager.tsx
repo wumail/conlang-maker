@@ -151,13 +151,15 @@ export function DatasetManager() {
 
       <ModalPortal open={showModal}>
         <div className="modal modal-open">
-          <div className="modal-box max-w-lg">
-            <h3 className="font-bold text-lg">{t("dataset.title")}</h3>
-            <p className="text-xs text-base-content/50 mt-1">
-              {t("dataset.description")}
-            </p>
+          <div className="modal-box max-w-lg max-h-[80vh] flex flex-col !overflow-hidden">
+            <div className="shrink-0">
+              <h3 className="font-bold text-lg">{t("dataset.title")}</h3>
+              <p className="text-xs text-base-content/50 mt-1">
+                {t("dataset.description")}
+              </p>
+            </div>
 
-            <div className="space-y-1 mt-4">
+            <div className="flex-1 min-h-0 overflow-y-auto space-y-1 mt-4 pr-1">
               {datasets.length === 0 && (
                 <p className="text-sm text-base-content/40 italic">
                   {t("dataset.noDatasets")}
@@ -178,18 +180,21 @@ export function DatasetManager() {
                     <div className="text-sm font-medium truncate">
                       {entry.label}
                     </div>
-                    <div className="text-xs text-base-content/40 truncate">
+                    <div
+                      className="text-xs text-base-content/40 truncate"
+                      title={entry.path}
+                    >
                       {entry.path}
                     </div>
                   </div>
                   {entry.path === conlangFilePath && (
-                    <span className={`${BADGE} badge-primary`}>
+                    <span className={`${BADGE} badge-primary shrink-0`}>
                       {t("dataset.active")}
                     </span>
                   )}
                   {entry.path !== conlangFilePath && (
                     <button
-                      className={BTN_ERROR}
+                      className={`${BTN_ERROR} shrink-0`}
                       onClick={(e) => {
                         e.stopPropagation();
                         setDeleteTarget(entry);
@@ -203,7 +208,7 @@ export function DatasetManager() {
               ))}
             </div>
 
-            <div className="modal-action">
+            <div className="modal-action shrink-0 mt-4 pt-3 border-t border-base-300/60">
               <button
                 className={BTN_PRIMARY}
                 onClick={() => importInputRef.current?.click()}

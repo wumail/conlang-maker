@@ -251,13 +251,15 @@ export function FamilyManager() {
         <>
           {showModal && !showSaveAs && (
             <div className="modal modal-open">
-              <div className="modal-box max-w-lg">
-                <h3 className="font-bold text-lg">{t("family.title")}</h3>
-                <p className="text-xs text-base-content/50 mt-1">
-                  {t("family.description")}
-                </p>
+              <div className="modal-box max-w-lg max-h-[80vh] flex flex-col !overflow-hidden">
+                <div className="shrink-0">
+                  <h3 className="font-bold text-lg">{t("family.title")}</h3>
+                  <p className="text-xs text-base-content/50 mt-1">
+                    {t("family.description")}
+                  </p>
+                </div>
 
-                <div className="space-y-1 mt-4">
+                <div className="flex-1 min-h-0 overflow-y-auto space-y-1 mt-4 pr-1">
                   {registry.families.length === 0 && (
                     <p className="text-sm text-base-content/40 italic">
                       {t("family.noFamilies")}
@@ -278,18 +280,21 @@ export function FamilyManager() {
                         <div className="text-sm font-medium truncate">
                           {entry.name}
                         </div>
-                        <div className="text-xs text-base-content/40 truncate">
+                        <div
+                          className="text-xs text-base-content/40 truncate"
+                          title={entry.conlang_file_path}
+                        >
                           {entry.conlang_file_path}
                         </div>
                       </div>
                       {entry.conlang_file_path === conlangFilePath && (
-                        <span className="badge badge-sm badge-primary">
+                        <span className="badge badge-sm badge-primary shrink-0">
                           {t("family.active")}
                         </span>
                       )}
                       {entry.conlang_file_path !== conlangFilePath && (
                         <button
-                          className={BTN_ERROR}
+                          className={`${BTN_ERROR} shrink-0`}
                           onClick={(e) => {
                             e.stopPropagation();
                             setDeleteIdx(idx);
@@ -303,7 +308,7 @@ export function FamilyManager() {
                   ))}
                 </div>
 
-                <div className="modal-action">
+                <div className="modal-action shrink-0 mt-4 pt-3 border-t border-base-300/60">
                   <button className={BTN_PRIMARY} onClick={handleOpen}>
                     <FolderOpen className="w-4 h-4" /> {t("welcome.open")}
                   </button>

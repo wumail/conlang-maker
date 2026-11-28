@@ -44,6 +44,7 @@ export const IPA_AUDIO_MAP: Record<string, string> = {
   'ɟ': 'Voiced_palatal_plosive.ogg.mp3',
   'k': 'Voiceless_velar_plosive.ogg.mp3',
   'ɡ': 'Voiced_velar_plosive_02.ogg.mp3',
+  'g': 'Voiced_velar_plosive_02.ogg.mp3',
   'q': 'Voiceless_uvular_plosive.ogg.mp3',
   'ɢ': 'Voiced_uvular_stop.oga.mp3',
   'ʡ': 'Epiglottal_stop.ogg.mp3',
@@ -54,6 +55,8 @@ export const IPA_AUDIO_MAP: Record<string, string> = {
   'd̪z̪': 'Voiced_dental_sibilant_affricate.oga.mp3',
   'ts': 'Voiceless_alveolar_sibilant_affricate.oga.mp3',
   'dz': 'Voiced_alveolar_sibilant_affricate.oga.mp3',
+  'tʃ': 'Voiceless_palato-alveolar_affricate.ogg.mp3',
+  'dʒ': 'Voiced_palato-alveolar_affricate.ogg.mp3',
   't̠ʃ': 'Voiceless_palato-alveolar_affricate.ogg.mp3',
   'd̠ʒ': 'Voiced_palato-alveolar_affricate.ogg.mp3',
   'tʂ': 'Voiceless_retroflex_affricate.ogg.mp3',
@@ -231,6 +234,7 @@ export const IPA_AUDIO_MAP: Record<string, string> = {
   't̪θʼ': 'Dental_ejective_affricate.ogg.mp3',
   'tsʼ': 'Alveolar_ejective_affricate.ogg.mp3',
   'ʈʂʼ': 'Retroflex_ejective_affricate.ogg.mp3',
+  'tʃʼ': 'Palato-alveolar_ejective_affricate.ogg.mp3',
   't̠ʃʼ': 'Palato-alveolar_ejective_affricate.ogg.mp3',
   'kxʼ': 'Velar_ejective_affricate.ogg.mp3',
   'qχʼ': 'Uvular_ejective_affricate.ogg.mp3',
@@ -243,12 +247,20 @@ export const IPA_AUDIO_MAP: Record<string, string> = {
   'p̪fʼ': 'Voiceless_labiodental_affricate.ogg.mp3',
 
   // ── Non-pulmonic: Clicks ──────────────────────────────────────────────────
+  'ʘ': 'Clic_bilabial_sourd.ogg.mp3',
+  'ǀ': 'Dental_click.ogg.mp3',
+  'ǃ': 'Postalveolar_click.ogg.mp3',
+  'ǁ': 'Alveolar_lateral_click.ogg.mp3',
+  '𝼊': 'Retrflx_click.wav.mp3',
+  'ǂ': 'Palatoalveolar_click.ogg.mp3',
   'kʘ': 'Clic_bilabial_sourd.ogg.mp3',
   'kǀ': 'Dental_click.ogg.mp3',
   'kǃ': 'Postalveolar_click.ogg.mp3',
   'kǁ': 'Alveolar_lateral_click.ogg.mp3',
   'k𝼊': 'Retrflx_click.wav.mp3',
   'kǂ': 'Palatoalveolar_click.ogg.mp3',
+  'ŋʘ': 'Bilabial_nasal_click.ogg.mp3',
+  'ŋǃ': 'Voiced-alveolar-nasal-click-consonant.ogg.mp3',
 
   // ── Co-articulated ────────────────────────────────────────────────────────
   'ʍ': 'Voiceless_labio-velar_fricative.ogg.mp3',
@@ -257,11 +269,99 @@ export const IPA_AUDIO_MAP: Record<string, string> = {
   'ɧ': 'Voiceless_dorso-palatal_velar_fricative.ogg.mp3',
   'ŋ͡m': 'Labial-velar_nasal_stop.ogg.mp3',
   't͡p': 'Voiceless_labial-alveolar_plosive.ogg.mp3',
+  'd͡b': 'Voiced_labial-alveolar_plosive.wav.mp3',
   'k͡p': 'Voiceless_labial-velar_plosive.ogg.mp3',
   'ɡ͡b': 'Voiced_labial-velar_plosive.ogg.mp3',
   'q͡p': 'Voiceless_labial–uvular_plosive.ogg.mp3',
   'ɠ̊͜ɓ̥': 'Voiceless-labial–velar-implosive.ogg.mp3',
   'ɠ͡ɓ': 'Voiced-labial-velar-implosive.ogg.mp3',
+
+  // ── Modified Consonants (Wikimedia Commons isolated IPA recordings) ───────
+  // Aspirated
+  'pʰ': 'Aspirated_voiceless_bilabial_stop.ogg.mp3',
+  'tʰ': 'Aspirated_voiceless_alveolar_stop.ogg.mp3',
+  't̼ʰ': 'Voiceless_linguolabial_plosive_(aspirated).ogg.mp3',
+  'tʃʰ': 'Aspirated_voiceless_palato-alveolar_affricate.ogg.mp3',
+  'tɕʰ': 'Voiceless_alveolo-palatal_affricate_(aspirated).ogg.mp3',
+  'pɸʰ': 'Voiceless_bilabial_affricate_with_aspiration.ogg.mp3',
+  'ᵐpʰ': 'Prenasalized_aspirated_voiceless_bilabial_stop.ogg.mp3',
+
+  // Pharyngealized (emphatic)
+  'tˤ': 'Voiceless_pharyngealized_alveolar_stop.ogg.mp3',
+  'dˤ': 'Voiced_pharyngealized_alveolar_stop.ogg.mp3',
+  'sˤ': 'Voiceless_pharyngealized_alveolar_sibilant.ogg.mp3',
+  'zˤ': 'Voiced_pharyngealized_alveolar_sibilant.ogg.mp3',
+  'ðˤ': 'Voiced_pharyngealized_dental_fricative.ogg.mp3',
+  'ɬˤ': 'Voiceless_pharyngealized_alveolar_lateral_fricative.ogg.mp3',
+  'ɮˤ': 'Voiced_pharyngealized_alveolar_lateral_fricative.ogg.mp3',
+
+  // Labialized
+  'pʷ': 'Labialized_voiceless_bilabial_plosive.ogg.mp3',
+  'bʷ': 'Labialized_voiced_bilabial_plosive.ogg.mp3',
+  'tʷ': 'Labialized_voiceless_alveolar_plosive.ogg.mp3',
+  'dʷ': 'Labialized_voiced_alveolar_plosive.ogg.mp3',
+  'kʷ': 'Labialized_voiceless_velar_plosive.ogg.mp3',
+  'ɡʷ': 'Labialized_voiced_velar_plosive.ogg.mp3',
+  'gʷ': 'Labialized_voiced_velar_plosive.ogg.mp3',
+  'qʷ': 'Labialized_voiceless_uvular_plosive.ogg.mp3',
+  'ɢʷ': 'Labialized_voiced_uvular_plosive.ogg.mp3',
+  'ʔʷ': 'Labialized_glottal_stop.ogg.mp3',
+  'k͡pʷ': 'Labialized_voiceless_labio-velar_stop.ogg.mp3',
+  'pʼʷ': 'Labialized_bilabial_ejective.ogg.mp3',
+  'tʼʷ': 'Labialized_alveolar_ejective.ogg.mp3',
+  'kʼʷ': 'Labialized_velar_ejective.ogg.mp3',
+  'qʼʷ': 'Labialized_uvular_ejective.ogg.mp3',
+  'ʃʼʷ': 'Labialized_palato-alveolar_ejective_fricative.ogg.mp3',
+  'mʷ': 'Labialized_bilabial_nasal.ogg.mp3',
+  'βʷ': 'Labialized_voiced_bilabial_fricative.wav.mp3',
+  'fʷ': 'Labialized_voiceless_labiodental_fricative.ogg.mp3',
+  'vʷ': 'Labialized_voiced_labiodental_fricative.ogg.mp3',
+  'θʷ': 'Labialized_voiceless_dental_fricative.ogg.mp3',
+  'ðʷ': 'Labialized_voiced_dental_fricative.ogg.mp3',
+  'sʷ': 'Labialized_voiceless_alveolar_sibilant.ogg.mp3',
+  'zʷ': 'Labialized_voiced_alveolar_sibilant.ogg.mp3',
+  'ʒʷ': 'Labialized_voiced_palato-alveolar_sibilant.ogg.mp3',
+  'ʂʷ': 'Labialized_voiceless_retroflex_sibilant.ogg.mp3',
+  'ʐʷ': 'Labialized_voiced_retroflex_sibilant.ogg.mp3',
+  'ɕʷ': 'Labialized_voiceless_alveolo-palatal_sibilant.ogg.mp3',
+  'ʑʷ': 'Labialized_voiced_alveolo-palatal_sibilant.ogg.mp3',
+  'çʷ': 'Labialized_voiceless_palatal_fricative.ogg.mp3',
+  'xʷ': 'Labialized_voiceless_velar_fricative.ogg.mp3',
+  'ɣʷ': 'Labialized_voiced_velar_fricative.ogg.mp3',
+  'χʷ': 'Labialized_voiceless_uvular_fricative.ogg.mp3',
+  'ʁʷ': 'Labialized_voiced_uvular_fricative.ogg.mp3',
+  'ħʷ': 'Labialized_voiceless_pharyngeal_fricative.ogg.mp3',
+  'ʕʷ': 'Labialized_voiced_pharyngeal_fricative.ogg.mp3',
+  'hʷ': 'Labialized_voiceless_glottal_fricative.ogg.mp3',
+  'ɬʷ': 'Labialized_voiceless_alveolar_lateral_fricative.ogg.mp3',
+  'tsʷ': 'Labialized_voiceless_alveolar_affricate.ogg.mp3',
+  'dzʷ': 'Labialized_voiced_alveolar_affricate.ogg.mp3',
+  'tʃʷ': 'Labialized_voiceless_palato-alveolar_affricate.ogg.mp3',
+  'dʒʷ': 'Labialized_voiced_palato-alveolar_affricate.ogg.mp3',
+  'kxʷ': 'Labialized_voiceless_velar_affricate.ogg.mp3',
+  'qχʷ': 'Labialized_voiceless_uvular_affricate.ogg.mp3',
+  'ɢʁʷ': 'Labialized_voiced_uvular_affricate.ogg.mp3',
+  'k𝼄ʷ': 'Labialized_voiceless_velar_lateral_affricate.ogg.mp3',
+  'rʷ': 'Labialized_alveolar_trill.ogg.mp3',
+  'lʷ': 'Labialized_alveolar_lateral_approximant.ogg.mp3',
+
+  // Palatalized
+  'dʲ': 'Voiced_palatalized_alveolar_plosive.ogg.mp3',
+  'ɡʲ': 'Palatalized_voiced_velar_stop.ogg.mp3',
+  'gʲ': 'Palatalized_voiced_velar_stop.ogg.mp3',
+  'kʼʲ': 'Palatalized_velar_ejective.ogg.mp3',
+  'rʲ': 'Voiced_palatalized_alveolar_trill.ogg.mp3',
+  'lʲ': 'Lateral_palatalizada.ogg.mp3',
+
+  // Prenasalized, breathy, velarized, extra ejectives
+  'ᵐb': 'Prenasalized_voiced_bilabial_plosive.ogg.mp3',
+  'ᵑɡ': 'Prenasalized_voiced_velar_plosive.ogg.mp3',
+  'ᵑg': 'Prenasalized_voiced_velar_plosive.ogg.mp3',
+  'b̪ʱ': 'Voiced_murmured_labiodental_plosive.wav.mp3',
+  'ɫ̥': 'Voiceless_velarized_alveolar_lateral_approximant.ogg.mp3',
+  'çʼ': 'Palatal_ejective_fricative.ogg.mp3',
+  'cçʼ': 'Palatal_ejective_affricate.ogg.mp3',
+  'ʡʼ': 'Epiglottal_ejective.ogg.mp3',
 
   // ── Vowels ────────────────────────────────────────────────────────────────
   'i': 'Close_front_unrounded_vowel.ogg.mp3',
@@ -297,16 +397,78 @@ export const IPA_AUDIO_MAP: Record<string, string> = {
   'ä': 'Open_central_unrounded_vowel.ogg.mp3',
   'ɑ': 'Open_back_unrounded_vowel.ogg.mp3',
   'ɒ': 'PR-open_back_rounded_vowel.ogg.mp3',
+  'ɝ': 'PR-r-coloured_open-mid_central_unrounded_vowel.ogg.mp3',
+
+  // ── Nasalized Vowels (NFC, Wikimedia Commons) ─────────────────────────────
+  'ĩ': 'Nasalized_close_front_unrounded_vowel.wav.mp3',
+  'ỹ': 'Nasalized_close_front_rounded_vowel.wav.mp3',
+  'ũ': 'Nasalized_close_back_rounded_vowel.wav.mp3',
+  'ɪ̃': 'Nasalized_near-close_front_unrounded_vowel.wav.mp3',
+  'ʊ̃': 'Nasalized_near-close_back_rounded_vowel.wav.mp3',
+  'ẽ': 'Nasalized_close-mid_front_unrounded_vowel.wav.mp3',
+  'ø̃': 'Nasalized_close-mid_front_rounded_vowel.wav.mp3',
+  'õ': 'Nasalized_close-mid_back_rounded_vowel.wav.mp3',
+  'ɛ̃': 'Nasalized_open-mid_front_unrounded_vowel.wav.mp3',
+  'œ̃': 'Nasalized_open-mid_front_rounded_vowel.wav.mp3',
+  'ɔ̃': 'Nasalized_open-mid_back_rounded_vowel.wav.mp3',
+  'æ̃': 'Nasalized_near-open_front_unrounded_vowel.wav.mp3',
+  'ã': 'Nasalized_open_front_unrounded_vowel.wav.mp3',
+  'ɑ̃': 'Nasalized_open_back_unrounded_vowel.wav.mp3',
+
+  // ── Diphthongs (Wikimedia Commons isolated recordings) ────────────────────
+  'ai': 'Aj_dif.ogg.mp3',
+  'ai̯': 'Aj_dif.ogg.mp3',
+  'aɪ': 'Aj_dif.ogg.mp3',
+  'au': 'Aw_dif.ogg.mp3',
+  'au̯': 'Aw_dif.ogg.mp3',
+  'aʊ': 'Aw_dif.ogg.mp3',
+  'ei': 'Ej_dif.ogg.mp3',
+  'ei̯': 'Ej_dif.ogg.mp3',
+  'eɪ': 'Ej_dif.ogg.mp3',
+  'eu': 'Ew_dif.ogg.mp3',
+  'eu̯': 'Ew_dif.ogg.mp3',
+  'iu': 'Iw_dif.ogg.mp3',
+  'iu̯': 'Iw_dif.ogg.mp3',
+  'oi': 'Oj_dif.ogg.mp3',
+  'oi̯': 'Oj_dif.ogg.mp3',
+  'ui': 'Uj_dif.ogg.mp3',
+  'ui̯': 'Uj_dif.ogg.mp3',
+  'ɔɪ': 'Diphthong_open-mid_back_j.ogg.mp3',
+  'ɔi': 'Diphthong_open-mid_back_j.ogg.mp3',
+  'ɔi̯': 'Diphthong_open-mid_back_j.ogg.mp3',
+  'ɔu': 'Diphthong_open-mid_back_w.ogg.mp3',
+  'ɔu̯': 'Diphthong_open-mid_back_w.ogg.mp3',
+  'ou': 'Diphthong_open-mid_back_w.ogg.mp3',
+  'ou̯': 'Diphthong_open-mid_back_w.ogg.mp3',
+  'oʊ': 'Diphthong_open-mid_back_w.ogg.mp3',
+  'ɛi': 'Diphthong_open-mid_front_j.ogg.mp3',
+  'ɛi̯': 'Diphthong_open-mid_front_j.ogg.mp3',
+  'ɛu': 'Diphthong_open-mid_front_w.ogg.mp3',
+  'ɛu̯': 'Diphthong_open-mid_front_w.ogg.mp3',
+  'ia': 'Ja_dif.ogg.mp3',
+  'i̯a': 'Ja_dif.ogg.mp3',
+  'ie': 'Je_dif.ogg.mp3',
+  'i̯e': 'Je_dif.ogg.mp3',
+  'io': 'Jo_dif.ogg.mp3',
+  'i̯o': 'Jo_dif.ogg.mp3',
+  'ua': 'Wa_dif.ogg.mp3',
+  'u̯a': 'Wa_dif.ogg.mp3',
+  'ue': 'We_dif.ogg.mp3',
+  'u̯e': 'We_dif.ogg.mp3',
 };
 
 let currentAudio: HTMLAudioElement | null = null;
+
+function resolveAudioFilename(phoneme: string): string | undefined {
+  return IPA_AUDIO_MAP[phoneme] ?? IPA_AUDIO_MAP[phoneme.normalize('NFC')];
+}
 
 /**
  * Play the audio sample for the given IPA phoneme.
  * Silently does nothing if no mapping exists for the symbol.
  */
 export function playIpaAudio(phoneme: string): void {
-  const filename = IPA_AUDIO_MAP[phoneme];
+  const filename = resolveAudioFilename(phoneme);
   if (!filename) return;
 
   // Stop any currently playing audio first
@@ -324,5 +486,5 @@ export function playIpaAudio(phoneme: string): void {
 
 /** Returns true if an audio sample exists for the given phoneme. */
 export function hasIpaAudio(phoneme: string): boolean {
-  return phoneme in IPA_AUDIO_MAP;
+  return resolveAudioFilename(phoneme) !== undefined;
 }

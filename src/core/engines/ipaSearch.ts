@@ -2,22 +2,40 @@
  * IPA 模糊搜索
  * 基于音素区分特征计算加权编辑距离，支持按 IPA 语音相似度搜索词典
  */
-import { PHONEME_FEATURES } from "../../data/ipa_features";
+import { getPhonemeFeatures } from "../../data/ipa_features";
 import { tokenizePhonemes } from "./phonemeTokenizer";
 import { WordEntry } from "../../types";
 
-/** 特征维度权重——发音位置差异、发音方式差异、清浊差异应有不同代价 */
+/** 特征维度权重——发音位置差异、发音方式差异、清浊差异、元音舌位圆唇及附加修饰应有区分代价 */
 const MANNER_FEATURES = new Set([
   "stop", "fricative", "nasal", "trill", "tap", "lateral",
-  "approximant", "affricate",
+  "lateral_fricative", "lateral_affricate", "lateral_tap",
+  "approximant", "affricate", "implosive", "click",
 ]);
 const PLACE_FEATURES = new Set([
-  "bilabial", "labiodental", "dental", "alveolar", "postalveolar",
+  "bilabial", "labiodental", "linguolabial", "dental", "alveolar", "postalveolar",
   "retroflex", "alveolopalatal", "palatal", "velar", "uvular",
-  "pharyngeal", "glottal",
+  "pharyngeal", "epiglottal", "glottal",
+  "labiovelar", "labiopalatal", "labioalveolar", "labiouvular",
 ]);
 const VOICING_FEATURES = new Set(["voiced", "voiceless"]);
 const TYPE_FEATURES = new Set(["consonant", "vowel"]);
+
+const VOWEL_HEIGHT_SCALE: Record<string, number> = {
+  close: 0,
+  near_close: 1,
+  close_mid: 2,
+  mid: 3,
+  open_mid: 4,
+  near_open: 5,
+  open: 6,
+};
+const VOWEL_BACKNESS_SCALE: Record<string, number> = {
+  front: 0,
+  central: 1,
+  back: 2,
+};
+const VOWEL_ROUNDING_FEATURES = new Set(["rounded", "unrounded"]);
 
 /**
  * 两个音素之间的特征距离 [0, 1]
@@ -25,8 +43,8 @@ const TYPE_FEATURES = new Set(["consonant", "vowel"]);
  */
 export function phonemeDistance(a: string, b: string): number {
   if (a === b) return 0;
-  const fa = PHONEME_FEATURES[a];
-  const fb = PHONEME_FEATURES[b];
+  const fa = getPhonemeFeatures(a);
+  const fb = getPhonemeFeatures(b);
   // 未知音素退化为二元匹配
   if (!fa || !fb) return a === b ? 0 : 1;
 
@@ -37,22 +55,73 @@ export function phonemeDistance(a: string, b: string): number {
   const typeB = fb.find((f) => TYPE_FEATURES.has(f));
   if (typeA !== typeB) return 1;
 
+  // 元音维度距离：舌高 (0.35) + 前后 (0.30) + 圆唇 (0.15) + 修饰/发声态 (0.20)
+  if (typeA === "vowel") {
+    let diff = 0;
+
+    const hA = fa.find((f) => f in VOWEL_HEIGHT_SCALE);
+    const hB = fb.find((f) => f in VOWEL_HEIGHT_SCALE);
+    if (hA !== hB) {
+      const stepDiff =
+        hA && hB
+          ? Math.abs(VOWEL_HEIGHT_SCALE[hA]! - VOWEL_HEIGHT_SCALE[hB]!) / 6
+          : 1;
+      diff += stepDiff * 0.35;
+    }
+
+    const bA = fa.find((f) => f in VOWEL_BACKNESS_SCALE);
+    const bB = fb.find((f) => f in VOWEL_BACKNESS_SCALE);
+    if (bA !== bB) {
+      const stepDiff =
+        bA && bB
+          ? Math.abs(VOWEL_BACKNESS_SCALE[bA]! - VOWEL_BACKNESS_SCALE[bB]!) / 2
+          : 1;
+      diff += stepDiff * 0.30;
+    }
+
+    const rA = fa.find((f) => VOWEL_ROUNDING_FEATURES.has(f));
+    const rB = fb.find((f) => VOWEL_ROUNDING_FEATURES.has(f));
+    if (rA !== rB) diff += 0.15;
+
+    const otherA = fa.filter(
+      (f) =>
+        !TYPE_FEATURES.has(f) &&
+        !(f in VOWEL_HEIGHT_SCALE) &&
+        !(f in VOWEL_BACKNESS_SCALE) &&
+        !VOWEL_ROUNDING_FEATURES.has(f),
+    );
+    const otherB = fb.filter(
+      (f) =>
+        !TYPE_FEATURES.has(f) &&
+        !(f in VOWEL_HEIGHT_SCALE) &&
+        !(f in VOWEL_BACKNESS_SCALE) &&
+        !VOWEL_ROUNDING_FEATURES.has(f),
+    );
+    const allOther = new Set([...otherA, ...otherB]);
+    if (allOther.size > 0) {
+      const commonOther = otherA.filter((f) => setB.has(f)).length;
+      diff += (1 - commonOther / allOther.size) * 0.20;
+    }
+
+    return Math.min(diff, 1);
+  }
+
   let diff = 0;
   let total = 0;
 
-  // 发音方式维度（权重 0.4）
+  // 发音方式维度（权重 0.35）
   const mannerA = fa.filter((f) => MANNER_FEATURES.has(f));
   const mannerB = fb.filter((f) => MANNER_FEATURES.has(f));
   const mannerMatch = mannerA.some((f) => mannerB.includes(f));
-  diff += mannerMatch ? 0 : 0.4;
-  total += 0.4;
+  diff += mannerMatch ? 0 : 0.35;
+  total += 0.35;
 
-  // 发音位置维度（权重 0.35）
+  // 发音位置维度（权重 0.30）
   const placeA = fa.filter((f) => PLACE_FEATURES.has(f));
   const placeB = fb.filter((f) => PLACE_FEATURES.has(f));
   const placeMatch = placeA.some((f) => placeB.includes(f));
-  diff += placeMatch ? 0 : 0.35;
-  total += 0.35;
+  diff += placeMatch ? 0 : 0.30;
+  total += 0.30;
 
   // 清浊维度（权重 0.15）
   const voiceA = fa.find((f) => VOICING_FEATURES.has(f));
@@ -60,7 +129,7 @@ export function phonemeDistance(a: string, b: string): number {
   diff += voiceA === voiceB ? 0 : 0.15;
   total += 0.15;
 
-  // 其他特征公共差集（权重 0.1）
+  // 次要调音 / 气流 / 发声态等修饰特征公共差集（权重 0.20）
   const otherA = fa.filter(
     (f) => !TYPE_FEATURES.has(f) && !MANNER_FEATURES.has(f) && !PLACE_FEATURES.has(f) && !VOICING_FEATURES.has(f)
   );
@@ -70,8 +139,8 @@ export function phonemeDistance(a: string, b: string): number {
   const allOther = new Set([...otherA, ...otherB]);
   const commonOther = otherA.filter((f) => setB.has(f)).length;
   const otherOverlap = allOther.size > 0 ? commonOther / allOther.size : 1;
-  diff += (1 - otherOverlap) * 0.1;
-  total += 0.1;
+  diff += (1 - otherOverlap) * 0.20;
+  total += 0.20;
 
   return Math.min(diff / total, 1);
 }

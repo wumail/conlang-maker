@@ -1,19 +1,23 @@
 import React, { useState, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { usePhonoStore } from "../../store/phonoStore";
-import { playIpaAudio } from "../../utils/ipaAudio";
+import { hasIpaAudio, playIpaAudio } from "../../utils/ipaAudio";
 import { PHONOLOGY_PRESETS } from "../../data/phonology_presets";
 import {
-  NATURAL_PAIRS,
   getImbalanceWarnings,
+  getNaturalPair,
+  getPhonemeFeatures,
   ImbalanceWarning,
 } from "../../data/ipa_features";
-import { AlertTriangle, X } from "lucide-react";
+import { AlertTriangle, Plus, X } from "lucide-react";
 import {
-  SELECT,
+  BADGE,
   BTN_GHOST,
   BTN_OUTLINE_ERROR,
+  BTN_PRIMARY,
+  INPUT_MONO,
   SECTION_HEADER,
+  SELECT,
 } from "../../lib/ui";
 import { ConsonantCharts } from "./ConsonantCharts";
 import { VowelChart } from "./VowelChart";
@@ -21,14 +25,21 @@ import { VowelChart } from "./VowelChart";
 export const IPAPanel: React.FC = () => {
   const { t } = useTranslation();
   const { config, togglePhoneme, setPhonemeInventory } = usePhonoStore();
-  const selectedConsonants = new Set(config.phoneme_inventory.consonants);
-  const selectedVowels = new Set(config.phoneme_inventory.vowels);
+  const selectedConsonants = useMemo(
+    () => new Set(config.phoneme_inventory.consonants),
+    [config.phoneme_inventory.consonants],
+  );
+  const selectedVowels = useMemo(
+    () => new Set(config.phoneme_inventory.vowels),
+    [config.phoneme_inventory.vowels],
+  );
 
   const [activeTab, setActiveTab] = useState<"consonants" | "vowels">(
     "consonants",
   );
   const [hoveredPhoneme, setHoveredPhoneme] = useState<string | null>(null);
   const [selectedPresetId, setSelectedPresetId] = useState<string>("");
+  const [customInput, setCustomInput] = useState<string>("");
 
   // Imbalance warnings
   const warnings = useMemo<ImbalanceWarning[]>(
@@ -41,11 +52,7 @@ export const IPAPanel: React.FC = () => {
   );
 
   // Natural pair highlight
-  const pairOf = (p: string): string | undefined => {
-    if (NATURAL_PAIRS[p]) return NATURAL_PAIRS[p];
-    return Object.entries(NATURAL_PAIRS).find(([, v]) => v === p)?.[0];
-  };
-  const highlightPair = hoveredPhoneme ? pairOf(hoveredPhoneme) : undefined;
+  const highlightPair = hoveredPhoneme ? getNaturalPair(hoveredPhoneme) : undefined;
 
   // Apply preset
   const handlePreset = (presetId: string) => {
@@ -69,17 +76,35 @@ export const IPAPanel: React.FC = () => {
 
   const handleConsonantClick = (phoneme: string) => {
     if (!phoneme) return;
-    togglePhoneme(phoneme, "consonants");
+    togglePhoneme(phoneme.normalize("NFC"), "consonants");
   };
 
   const handleVowelClick = (phoneme: string) => {
     if (!phoneme) return;
-    togglePhoneme(phoneme, "vowels");
+    togglePhoneme(phoneme.normalize("NFC"), "vowels");
   };
 
   const handlePlayAudio = (e: React.MouseEvent, phoneme: string) => {
     e.stopPropagation();
     playIpaAudio(phoneme);
+  };
+
+  const normalizedCustom = customInput.trim().normalize("NFC");
+  const customFeatures = useMemo(
+    () => (normalizedCustom ? getPhonemeFeatures(normalizedCustom) : null),
+    [normalizedCustom],
+  );
+
+  const handleAddCustom = (target: "consonants" | "vowels") => {
+    if (!normalizedCustom) return;
+    const exists =
+      target === "consonants"
+        ? selectedConsonants.has(normalizedCustom)
+        : selectedVowels.has(normalizedCustom);
+    if (!exists) {
+      togglePhoneme(normalizedCustom, target);
+    }
+    setCustomInput("");
   };
 
   return (
@@ -140,38 +165,120 @@ export const IPAPanel: React.FC = () => {
       )}
 
       {/* Selected inventory summary */}
-      <div className="mb-6 p-4 bg-base-200/50 rounded-lg border border-base-300">
+      <div className="mb-4 p-4 bg-base-200/50 rounded-lg border border-base-300 space-y-2">
         <h3 className={SECTION_HEADER}>{t("phonology.inventory.selected")}</h3>
-        <div className="flex flex-wrap gap-4">
-          <div>
-            <span className="text-xs text-base-content/60 mr-2">
+        <div className="flex flex-col gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-xs text-base-content/60 mr-1">
               {t("phonology.inventory.consonants")} ({selectedConsonants.size}):
             </span>
-            <span className="ipa-char text-sm text-primary">
-              {config.phoneme_inventory.consonants.length > 0 ? (
-                config.phoneme_inventory.consonants.join(" ")
-              ) : (
-                <span className="text-base-content/50 italic">
-                  {t("phonology.inventory.clickToSelect")}
-                </span>
-              )}
-            </span>
+            {config.phoneme_inventory.consonants.length > 0 ? (
+              config.phoneme_inventory.consonants.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => handleConsonantClick(c)}
+                  title={t("phonology.inventory.removePhoneme", { symbol: c })}
+                  className="ipa-char text-sm px-1.5 py-0.5 rounded bg-base-100 border border-base-300 text-primary hover:bg-error/15 hover:text-error hover:border-error/40 cursor-pointer transition-colors"
+                >
+                  {c}
+                </button>
+              ))
+            ) : (
+              <span className="text-sm text-base-content/50 italic">
+                {t("phonology.inventory.clickToSelect")}
+              </span>
+            )}
           </div>
-          <div>
-            <span className="text-xs text-base-content/60 mr-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-xs text-base-content/60 mr-1">
               {t("phonology.inventory.vowels")} ({selectedVowels.size}):
             </span>
-            <span className="ipa-char text-sm text-primary">
-              {config.phoneme_inventory.vowels.length > 0 ? (
-                config.phoneme_inventory.vowels.join(" ")
-              ) : (
-                <span className="text-base-content/50 italic">
-                  {t("phonology.inventory.clickToSelect")}
-                </span>
-              )}
-            </span>
+            {config.phoneme_inventory.vowels.length > 0 ? (
+              config.phoneme_inventory.vowels.map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  onClick={() => handleVowelClick(v)}
+                  title={t("phonology.inventory.removePhoneme", { symbol: v })}
+                  className="ipa-char text-sm px-1.5 py-0.5 rounded bg-base-100 border border-base-300 text-primary hover:bg-error/15 hover:text-error hover:border-error/40 cursor-pointer transition-colors"
+                >
+                  {v}
+                </button>
+              ))
+            ) : (
+              <span className="text-sm text-base-content/50 italic">
+                {t("phonology.inventory.clickToSelect")}
+              </span>
+            )}
           </div>
         </div>
+      </div>
+
+      {/* Custom IPA phoneme entry bar */}
+      <div className="mb-6 p-3 bg-base-200/30 rounded-lg border border-base-300 flex flex-wrap items-center gap-2">
+        <span className="text-xs font-medium text-base-content/70">
+          {t("phonology.inventory.customIpa")}:
+        </span>
+        <input
+          type="text"
+          value={customInput}
+          onChange={(e) => setCustomInput(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && normalizedCustom) {
+              e.preventDefault();
+              handleAddCustom(activeTab);
+            }
+          }}
+          placeholder={t("phonology.inventory.customIpaPlaceholder")}
+          className={`${INPUT_MONO} input-sm w-56 ipa-char`}
+        />
+        <button
+          type="button"
+          disabled={!normalizedCustom}
+          onClick={() => handleAddCustom("consonants")}
+          className={BTN_PRIMARY}
+        >
+          <Plus size={13} />
+          {t("phonology.inventory.addToConsonants")}
+        </button>
+        <button
+          type="button"
+          disabled={!normalizedCustom}
+          onClick={() => handleAddCustom("vowels")}
+          className={BTN_PRIMARY}
+        >
+          <Plus size={13} />
+          {t("phonology.inventory.addToVowels")}
+        </button>
+        {normalizedCustom && hasIpaAudio(normalizedCustom) && (
+          <button
+            type="button"
+            onClick={(e) => handlePlayAudio(e, normalizedCustom)}
+            className={BTN_GHOST}
+            title={t("phonology.inventory.playAudio", { symbol: normalizedCustom })}
+          >
+            ▶
+          </button>
+        )}
+        {normalizedCustom && (
+          <div className="flex flex-wrap items-center gap-1 ml-1 text-xs text-base-content/60">
+            {customFeatures ? (
+              <>
+                <span>{t("phonology.inventory.recognizedFeatures")}:</span>
+                {customFeatures.map((f) => (
+                  <span key={f} className={`${BADGE} font-mono`}>
+                    +{f}
+                  </span>
+                ))}
+              </>
+            ) : (
+              <span className="italic">
+                {t("phonology.inventory.customPhonemeUnmapped")}
+              </span>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Tabs Layout */}
@@ -194,6 +301,7 @@ export const IPAPanel: React.FC = () => {
 
       {activeTab === "consonants" && (
         <ConsonantCharts
+          selectedConsonants={selectedConsonants}
           isConsonantSelected={isConsonantSelected}
           handleConsonantClick={handleConsonantClick}
           handlePlayAudio={handlePlayAudio}

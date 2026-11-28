@@ -239,7 +239,7 @@ export function FamilyTree() {
           colorMode={colorMode}
           fitView
           fitViewOptions={{ padding: 0.3 }}
-          minZoom={0.5}
+          minZoom={0.25}
           maxZoom={1}
           proOptions={{ hideAttribution: true }}
           nodesDraggable={false}

@@ -1,23 +1,15 @@
 import { useTranslation } from "react-i18next";
-import { PHONEME_FEATURES } from "../../data/ipa_features";
+import { getAllDistinctiveFeatures } from "../../data/ipa_features";
 import { FeatureExpression, FeatureReplacement } from "../../types";
 import {
   findMatchingPhonemes,
+  matchesFeatures,
   SCA_BOUNDARY_FEATURE,
 } from "../../utils/scaEngine";
 import { usePhonoStore } from "../../store/phonoStore";
 import { BADGE } from "../../lib/ui";
 
-/** 从 PHONEME_FEATURES 提取所有可用特征标签 */
-function getAllFeatures(): string[] {
-  const featureSet = new Set<string>();
-  for (const features of Object.values(PHONEME_FEATURES)) {
-    for (const f of features) featureSet.add(f);
-  }
-  return [...featureSet].sort();
-}
-
-const ALL_FEATURES = getAllFeatures();
+const ALL_FEATURES = getAllDistinctiveFeatures();
 const FEATURE_OPTIONS = [SCA_BOUNDARY_FEATURE, ...ALL_FEATURES];
 
 interface FeatureExprEditorProps {
@@ -57,13 +49,12 @@ export function FeatureExprEditor({
     }
   };
 
-  // 计算匹配音素（限定为当前语言的音素库）
-  const allMatching = findMatchingPhonemes(expr);
+  // 计算匹配音素（限定为当前语言的音素库，支持任意组合式修饰音素）
   const allInventory = [...inventory.consonants, ...inventory.vowels];
   const matching =
     allInventory.length > 0
-      ? allMatching.filter((p) => allInventory.includes(p))
-      : allMatching;
+      ? allInventory.filter((p) => matchesFeatures(p, expr))
+      : findMatchingPhonemes(expr);
 
   return (
     <div className="space-y-1">

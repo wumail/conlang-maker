@@ -113,9 +113,9 @@ export function WelcomePage() {
   };
 
   return (
-    <div className="relative flex items-center justify-center h-full bg-base-200">
-      <div className="max-w-md w-full p-8 space-y-6">
-        <div className="text-center space-y-2">
+    <div className="relative flex flex-1 min-h-0 justify-center bg-base-200 overflow-hidden px-6 py-8">
+      <div className="max-w-md w-full max-h-full my-auto flex flex-col gap-6 min-h-0">
+        <div className="text-center space-y-2 shrink-0">
           <h1 className="text-3xl font-bold">Conlang Maker</h1>
           <p className="text-base-content/60 text-sm">
             {t("welcome.subtitle")}
@@ -123,7 +123,7 @@ export function WelcomePage() {
         </div>
 
         {/* Action buttons */}
-        <div className="flex gap-3 justify-center">
+        <div className="flex gap-3 justify-center shrink-0">
           <button
             className={BTN_PRIMARY_MD}
             onClick={() => setShowCreate(true)}
@@ -137,11 +137,11 @@ export function WelcomePage() {
 
         {/* Recent families */}
         {registry.families.length > 0 && (
-          <div className="space-y-2">
-            <h2 className="text-sm font-semibold text-base-content/70">
+          <div className="flex-1 min-h-0 flex flex-col gap-2">
+            <h2 className="text-sm font-semibold text-base-content/70 shrink-0">
               {t("welcome.recent")}
             </h2>
-            <div className="space-y-1">
+            <div className="flex-1 min-h-0 overflow-y-auto space-y-1 pr-1">
               {registry.families.map((entry, idx) => (
                 <div
                   key={entry.conlang_file_path}
@@ -153,12 +153,15 @@ export function WelcomePage() {
                     <div className="text-sm font-medium truncate">
                       {entry.name}
                     </div>
-                    <div className="text-xs text-base-content/40 truncate">
+                    <div
+                      className="text-xs text-base-content/40 truncate"
+                      title={entry.conlang_file_path}
+                    >
                       {entry.conlang_file_path}
                     </div>
                   </div>
                   <button
-                    className={BTN_ERROR}
+                    className={`${BTN_ERROR} shrink-0`}
                     onClick={(e) => {
                       e.stopPropagation();
                       setDeleteIdx(idx);

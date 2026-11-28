@@ -34,16 +34,18 @@ export interface SlotUnit {
 /** 没有任何模板时使用的兜底结构 */
 export const FALLBACK_SYLLABLE_STRUCTURE = "CV";
 
-/** 长音/半长音/重音等超音段符号，判定元音时需剥离 */
+/** 长音/半长音/重音等超音段与修饰符号，判定基础音素时需剥离 */
 const SUPRASEGMENTAL_CHARS = new Set([
   "ː",
   "ˑ",
   "ʰ",
+  "ʱ",
   "ʲ",
   "ʷ",
   "ˠ",
   "ˤ",
   "ʼ",
+  "˞",
   "ˈ",
   "ˌ",
   "̥",
@@ -51,12 +53,18 @@ const SUPRASEGMENTAL_CHARS = new Set([
   "̃",
   "̩",
   "̯",
+  "ᵐ",
+  "ⁿ",
+  "ᶯ",
+  "ᶮ",
+  "ᵑ",
+  "ᶰ",
 ]);
 
-/** 剥离超音段与组合附加符号，得到判定用的基础音素 */
+/** 剥离超音段与组合附加符号（先 NFD 拆解，兼容 NFC 鼻化/超短元音如 ã/ẽ/ă），得到基础音素 */
 export function basePhoneme(token: string): string {
   let out = "";
-  for (const ch of token) {
+  for (const ch of token.normalize("NFD")) {
     if (SUPRASEGMENTAL_CHARS.has(ch)) continue;
     const code = ch.codePointAt(0) ?? 0;
     // 组合附加符号区（U+0300–U+036F）
@@ -66,22 +74,33 @@ export function basePhoneme(token: string): string {
   return out;
 }
 
+/** 是否带有 IPA 成音节标记（◌̩ U+0329） */
+function isSyllabicConsonant(token: string): boolean {
+  return token.normalize("NFD").includes("\u0329");
+}
+
 function isVowelToken(token: string, vowelSet: Set<string>): boolean {
   if (vowelSet.has(token)) return true;
+  const nfc = token.normalize("NFC");
+  if (nfc !== token && vowelSet.has(nfc)) return true;
   const base = basePhoneme(token);
   return base.length > 0 && vowelSet.has(base);
 }
 
 /**
  * 槽位是否接受该 token：
- * 1. 直接收录（如 `aː` 这类长元音已在 inventory 中）；
- * 2. 未直接收录时剥离超音段符号回退匹配基础音素（`aː` → `a`）；
- *    token 本身保持原样，因此 `aː` 依旧被判定为 heavy 音重。
+ * 1. 直接收录（如 `aː`、`ã` 这类音素已在 inventory 中，同时兼容 NFC/NFD）；
+ * 2. 未直接收录时对长音（ː / ˑ）优先剥离长度符号匹配（`ãː` → `ã`），再回退匹配基础音素（`aː` → `a`）；
+ *    token 本身保持原样，因此 `aː`、`ãː` 依旧被判定为 heavy 音重。
  */
 function slotAccepts(unit: SlotUnit, token: string): boolean {
   if (unit.allowed.has(token)) return true;
+  const nfc = token.normalize("NFC");
+  if (nfc !== token && unit.allowed.has(nfc)) return true;
   // 仅对长音（ː / ˑ）回退，避免放过带其他附加符号的非法音素
   if (!token.includes("ː") && !token.includes("ˑ")) return false;
+  const withoutLength = nfc.replace(/[ːˑ]/g, "");
+  if (withoutLength.length > 0 && unit.allowed.has(withoutLength)) return true;
   const base = basePhoneme(token);
   return base.length > 0 && unit.allowed.has(base);
 }
@@ -171,8 +190,8 @@ export function compileSyllableUnits(
 }
 
 /**
- * 槽位角色分类：首个可容纳元音的槽位为 nucleus 起点，紧随其后的元音槽位同样计入 nucleus，
- * 之前的槽位为 onset，之后的槽位为 coda。
+ * 槽位角色分类：首个可容纳元音（或成音节辅音回退）的槽位为 nucleus 起点，
+ * 紧随其后的元音槽位同样计入 nucleus，之前的槽位为 onset，之后的槽位为 coda。
  */
 function assignRoles(
   units: { allowed: Set<string>; optional: boolean }[],
@@ -181,7 +200,13 @@ function assignRoles(
   const hasVowel = units.map((unit) =>
     [...unit.allowed].some((token) => isVowelToken(token, vowelSet)),
   );
-  const firstNucleus = hasVowel.indexOf(true);
+  let firstNucleus = hasVowel.indexOf(true);
+  if (firstNucleus < 0) {
+    const hasSyllabic = units.map((unit) =>
+      [...unit.allowed].some((token) => isSyllabicConsonant(token)),
+    );
+    firstNucleus = hasSyllabic.indexOf(true);
+  }
   let lastNucleus = firstNucleus;
   while (lastNucleus >= 0 && lastNucleus + 1 < units.length && hasVowel[lastNucleus + 1]) {
     lastNucleus += 1;
@@ -195,23 +220,35 @@ function assignRoles(
   });
 }
 
-/** 单音节内部切分：首个连续元音段为 nucleus，其余为 onset / coda */
+/** 单音节内部切分：首个连续元音段为 nucleus（无元音时允许成音节辅音 ◌̩ 作音节核），其余为 onset / coda */
 export function buildParsedSyllable(
   tokens: string[],
   vowelSet: Set<string>,
 ): ParsedSyllable | null {
   let nucleusStart = -1;
+  let usingSyllabicFallback = false;
   for (let index = 0; index < tokens.length; index += 1) {
     if (isVowelToken(tokens[index]!, vowelSet)) {
       nucleusStart = index;
       break;
     }
   }
+  if (nucleusStart < 0) {
+    for (let index = 0; index < tokens.length; index += 1) {
+      if (isSyllabicConsonant(tokens[index]!)) {
+        nucleusStart = index;
+        usingSyllabicFallback = true;
+        break;
+      }
+    }
+  }
   if (nucleusStart < 0) return null;
 
   let nucleusEnd = nucleusStart;
-  while (nucleusEnd + 1 < tokens.length && isVowelToken(tokens[nucleusEnd + 1]!, vowelSet)) {
-    nucleusEnd += 1;
+  if (!usingSyllabicFallback) {
+    while (nucleusEnd + 1 < tokens.length && isVowelToken(tokens[nucleusEnd + 1]!, vowelSet)) {
+      nucleusEnd += 1;
+    }
   }
 
   const nucleus = tokens.slice(nucleusStart, nucleusEnd + 1);

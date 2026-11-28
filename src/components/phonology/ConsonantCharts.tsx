@@ -13,8 +13,10 @@ import {
   useIpaCategoryLabels,
   useIpaSubcategoryLabels,
 } from "../../lib/labelMaps";
+import { ConsonantModifiersTable } from "./ConsonantModifiersTable";
 
 interface ConsonantChartsProps {
+  selectedConsonants: Set<string>;
   isConsonantSelected: (p: string) => boolean;
   handleConsonantClick: (phoneme: string) => void;
   handlePlayAudio: (e: React.MouseEvent, phoneme: string) => void;
@@ -24,6 +26,7 @@ interface ConsonantChartsProps {
 
 /** Renders the three IPA consonant tables: pulmonic, non-pulmonic, co-articulated */
 export const ConsonantCharts: React.FC<ConsonantChartsProps> = ({
+  selectedConsonants,
   isConsonantSelected,
   handleConsonantClick,
   handlePlayAudio,
@@ -162,6 +165,13 @@ export const ConsonantCharts: React.FC<ConsonantChartsProps> = ({
           flex="flex-[3]"
         />
       </div>
+
+      {/* Consonant Modifiers Table */}
+      <ConsonantModifiersTable
+        selectedConsonants={selectedConsonants}
+        onToggle={handleConsonantClick}
+        onPlay={handlePlayAudio}
+      />
     </div>
   );
 };

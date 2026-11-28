@@ -15,11 +15,22 @@ import { Handle, Position } from "@xyflow/react";
 import type { NodeProps } from "@xyflow/react";
 import { useWorkspaceStore } from "../../store/workspaceStore";
 import { BTN_GHOST, BTN_ERROR, CARD, CARD_BODY, INPUT } from "../../lib/ui";
-import type { TreeFlowNode } from "../../utils/useTreeLayout";
+import {
+  MIN_NODE_WIDTH,
+  type TreeFlowNode,
+} from "../../utils/useTreeLayout";
 
 function TreeNodeInner({ data }: NodeProps<TreeFlowNode>) {
-  const { language, stats, fontStatus, onFork, onSwitch, onDelete, canDelete } =
-    data;
+  const {
+    language,
+    stats,
+    fontStatus,
+    onFork,
+    onSwitch,
+    onDelete,
+    canDelete,
+    nodeWidth,
+  } = data;
   const { t } = useTranslation();
   const activeLanguageId = useWorkspaceStore((s) => s.activeLanguageId);
   const renameLanguage = useWorkspaceStore((s) => s.renameLanguage);
@@ -77,14 +88,15 @@ function TreeNodeInner({ data }: NodeProps<TreeFlowNode>) {
       />
 
       <div
-        className={`${CARD} min-w-48 ${isActive ? "ring-2 ring-primary" : ""}`}
+        style={{ width: nodeWidth ?? MIN_NODE_WIDTH }}
+        className={`${CARD} box-border ${isActive ? "ring-2 ring-primary" : ""}`}
       >
-        <div className={`${CARD_BODY} p-3 text-center`}>
+        <div className={`${CARD_BODY} p-3 text-center min-w-0`}>
           {editing ? (
-            <div className="flex items-center flex-col gap-1">
-              <div className="flex-1 ">
+            <div className="flex items-center flex-col gap-1 w-full">
+              <div className="w-full">
                 <input
-                  className={`${INPUT} input-sm text-center`}
+                  className={`${INPUT} input-sm w-full text-center`}
                   value={editName}
                   onChange={(e) => setEditName(e.target.value)}
                   onKeyDown={(e) => {
@@ -112,7 +124,12 @@ function TreeNodeInner({ data }: NodeProps<TreeFlowNode>) {
               </div>
             </div>
           ) : (
-            <h3 className="font-bold text-sm">{language.name}</h3>
+            <h3
+              className="font-bold text-sm leading-snug break-words [text-wrap:balance]"
+              title={language.name}
+            >
+              {language.name}
+            </h3>
           )}
           <div className="flex items-center justify-center gap-1 group relative">
             <p className="text-xs text-base-content/60">

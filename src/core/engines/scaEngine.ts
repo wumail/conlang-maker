@@ -8,7 +8,11 @@ import {
   Phonotactics,
   StressConfig,
 } from "../../types";
-import { PHONEME_FEATURES } from "../../data/ipa_features";
+import {
+  PHONEME_FEATURES,
+  getPhonemeFeatures,
+  composePhonemeFromFeatures,
+} from "../../data/ipa_features";
 import { tokenizePhonemes, joinPhonemes } from "./phonemeTokenizer";
 import {
   computeTokenProsody,
@@ -82,7 +86,7 @@ export function matchesFeatures(
   expr: FeatureExpression,
   meta?: TokenProsodyMeta,
 ): boolean {
-  const features = PHONEME_FEATURES[phoneme];
+  const features = getPhonemeFeatures(phoneme);
   // 伪特征（重音/开闭音节等）由音节层提供，不写入音段特征表
   const holds = (name: string): boolean | null => {
     const pseudo = prosodyHasFeature(meta, name);
@@ -139,11 +143,23 @@ export function findMatchingPhonemes(expr: FeatureExpression): string[] {
   return [...candidates];
 }
 
+/** 互斥特征维度：当规则写入同维度新值时自动清理旧值，避免产生矛盾特征集 */
+const MUTUALLY_EXCLUSIVE_GROUPS: readonly (readonly string[])[] = [
+  ["voiced", "voiceless"],
+  ["rounded", "unrounded"],
+  ["long", "half_long", "extra_short"],
+  ["close", "near_close", "close_mid", "mid", "open_mid", "near_open", "open"],
+  ["front", "central", "back"],
+];
+
 /**
- * 给定一组特征，在 IPA 表中找最接近的音素
- * 使用 Jaccard 相似度选最佳匹配
+ * 给定一组特征，先尝试精确匹配或组合式合成（支持任意 IPA 修饰组合），
+ * 未命中时退回在 PHONEME_FEATURES 中按 Jaccard 相似度选最佳匹配
  */
 function resolvePhonemeByFeatures(targetFeatures: Set<string>): string | null {
+  const composed = composePhonemeFromFeatures(targetFeatures);
+  if (composed) return composed;
+
   let bestMatch: string | null = null;
   let bestScore = -1;
   for (const [phoneme, features] of Object.entries(PHONEME_FEATURES)) {
@@ -168,7 +184,7 @@ export function applyFeatureReplacement(
   phoneme: string,
   repl: FeatureReplacement,
 ): string {
-  const features = PHONEME_FEATURES[phoneme];
+  const features = getPhonemeFeatures(phoneme);
   if (!features) return phoneme;
 
   const current = new Set(features);
@@ -176,6 +192,17 @@ export function applyFeatureReplacement(
     current.delete(f);
   }
   for (const f of repl.set_features) {
+    for (const group of MUTUALLY_EXCLUSIVE_GROUPS) {
+      if (group.includes(f)) {
+        for (const other of group) {
+          if (other !== f) current.delete(other);
+        }
+      }
+    }
+    if (f === "ejective") {
+      current.delete("voiced");
+      current.add("voiceless");
+    }
     current.add(f);
   }
   return resolvePhonemeByFeatures(current) || phoneme;

@@ -14,7 +14,7 @@ export const CONSONANT_DATA = [
   },
   {
     manner: "Sibilant affricate",
-    row: [null, null, null, ["t̪s̪", "d̪z̪"], ["ts", "dz"], ["t̠ʃ", "d̠ʒ"], ["tʂ", "dʐ"], ["tɕ", "dʑ"], null, null, null, null]
+    row: [null, null, null, ["t̪s̪", "d̪z̪"], ["ts", "dz"], ["tʃ", "dʒ"], ["tʂ", "dʐ"], ["tɕ", "dʑ"], null, null, null, null]
   },
   {
     manner: "Non-sibilant affricate",
@@ -63,12 +63,16 @@ export const NON_PULMONIC_DATA = [
   { category: "implosive", subcategory: "voiceless", phonemes: ["ɓ̥", "ɗ̥", "ᶑ̊", "ʄ̊", "ɠ̊", "ʛ̥"] },
   { category: "ejective", subcategory: "stop", phonemes: ["pʼ", "tʼ", "ʈʼ", "cʼ", "kʼ", "qʼ"] },
   { category: "ejective", subcategory: "fricative", phonemes: ["fʼ", "sʼ", "ʂʼ", "ɕʼ", "xʼ", "χʼ", "ɸʼ", "θʼ", "ʃʼ"] },
-  { category: "ejective", subcategory: "affricate", phonemes: ["t̪θʼ", "tsʼ", "tʂʼ", "t̠ʃʼ", "kxʼ", "qχʼ"] },
+  { category: "ejective", subcategory: "affricate", phonemes: ["p̪fʼ", "t̪θʼ", "tsʼ", "tʃʼ", "tʂʼ", "tɕʼ", "kxʼ", "qχʼ"] },
   { category: "ejective", subcategory: "lateral", phonemes: ["", "ɬʼ", "tɬʼ", "c𝼆ʼ", "k𝼄ʼ"] },
-  { category: "click", subcategory: "voiceless", phonemes: ["kʘ", "kǀ", "kǃ", "kǁ", "k𝼊", "kǂ"] },];
+  { category: "click", subcategory: "plain", phonemes: ["ʘ", "ǀ", "ǃ", "ǁ", "𝼊", "ǂ"] },
+  { category: "click", subcategory: "voiceless", phonemes: ["kʘ", "kǀ", "kǃ", "kǁ", "k𝼊", "kǂ"] },
+  { category: "click", subcategory: "voiced", phonemes: ["ɡʘ", "ɡǀ", "ɡǃ", "ɡǁ", "ɡ𝼊", "ɡǂ"] },
+  { category: "click", subcategory: "nasal", phonemes: ["ŋʘ", "ŋǀ", "ŋǃ", "ŋǁ", "ŋ𝼊", "ŋǂ"] },
+];
 
 export const CO_ARTICULATED_DATA = [
-  { category: "plosive", subcategory: "", phonemes: ["t͡p", "k͡p", "ɡ͡b", "q͡p"] },
+  { category: "plosive", subcategory: "", phonemes: ["t͡p", "d͡b", "k͡p", "ɡ͡b", "q͡p"] },
   { category: "nasal", subcategory: "", phonemes: ["ŋ͡m"] },
   { category: "fricativeApproximant", subcategory: "", phonemes: ["ʍ", "w", "ɥ", "ɧ", "ɫ"] },
   { category: "implosive", subcategory: "", phonemes: ["ɠ̊͜ɓ̥", "ɠ͡ɓ"] },
@@ -95,3 +99,169 @@ export const VOWELS_EXACT = [
   { phonemes: ["ä", ""], x: 300, y: 300 },
   { phonemes: ["ɑ", "ɒ"], x: 400, y: 300 },
 ];
+
+/** 独立儿化元音符号 */
+export const RHOTIC_VOWELS: readonly string[] = ["ɚ", "ɝ"];
+
+/** 常见双元音快捷集合 */
+export const COMMON_DIPHTHONGS: readonly string[] = [
+  "ai", "au", "ei", "eu", "oi", "ou", "ui", "iu",
+  "ia", "ie", "io", "ua", "ue", "uo",
+  "aɪ", "eɪ", "ɔɪ", "aʊ", "oʊ", "əʊ", "ɪə", "ɛə", "ʊə",
+];
+
+/** 所有基础元音列表（含梯形图全部 33 个非空基础元音） */
+export const ALL_BASE_VOWELS: readonly string[] = VOWELS_EXACT.flatMap((v) =>
+  v.phonemes.filter((p) => p !== ""),
+);
+
+/** 所有基础辅音列表（去重，覆盖肺音、非肺音、协同发音表） */
+export const ALL_BASE_CONSONANTS: readonly string[] = Array.from(
+  new Set([
+    ...CONSONANT_DATA.flatMap((row) =>
+      row.row.flatMap((cell) => (cell ? cell.filter((p) => p !== "") : [])),
+    ),
+    ...NON_PULMONIC_DATA.flatMap((row) => row.phonemes.filter((p) => p !== "")),
+    ...CO_ARTICULATED_DATA.flatMap((row) => row.phonemes.filter((p) => p !== "")),
+  ]),
+);
+
+// ── 元音修饰定义 ─────────────────────────────────────────────────────────────
+
+export type VowelModifierId =
+  | "long"
+  | "halfLong"
+  | "nasalized"
+  | "nasalizedLong"
+  | "extraShort"
+  | "rhotacized"
+  | "breathy"
+  | "creaky"
+  | "voiceless";
+
+export interface VowelModifierDef {
+  id: VowelModifierId;
+  symbol: string;
+  tier: "core" | "extended";
+}
+
+export const VOWEL_MODIFIERS: readonly VowelModifierDef[] = [
+  { id: "long", symbol: "ː", tier: "core" },
+  { id: "halfLong", symbol: "ˑ", tier: "core" },
+  { id: "nasalized", symbol: "◌̃", tier: "core" },
+  { id: "nasalizedLong", symbol: "◌̃ː", tier: "core" },
+  { id: "extraShort", symbol: "◌̆", tier: "extended" },
+  { id: "rhotacized", symbol: "˞", tier: "extended" },
+  { id: "breathy", symbol: "◌̤", tier: "extended" },
+  { id: "creaky", symbol: "◌̰", tier: "extended" },
+  { id: "voiceless", symbol: "◌̥", tier: "extended" },
+];
+
+/** 对基础元音应用 IPA 修饰符，统一返回 NFC 规范化结果 */
+export function applyVowelModifier(base: string, modifierId: VowelModifierId): string {
+  switch (modifierId) {
+    case "long":
+      return `${base}ː`.normalize("NFC");
+    case "halfLong":
+      return `${base}ˑ`.normalize("NFC");
+    case "nasalized":
+      return `${base}\u0303`.normalize("NFC");
+    case "nasalizedLong":
+      return `${`${base}\u0303`.normalize("NFC")}ː`;
+    case "extraShort":
+      return `${base}\u0306`.normalize("NFC");
+    case "rhotacized":
+      if (base === "ə") return "ɚ";
+      if (base === "ɜ") return "ɝ";
+      return `${base}˞`.normalize("NFC");
+    case "breathy":
+      return `${base}\u0324`.normalize("NFC");
+    case "creaky":
+      return `${base}\u0330`.normalize("NFC");
+    case "voiceless":
+      return `${base}\u0325`.normalize("NFC");
+  }
+}
+
+// ── 辅音修饰定义 ─────────────────────────────────────────────────────────────
+
+export type ConsonantModifierId =
+  | "aspirated"
+  | "palatalized"
+  | "labialized"
+  | "pharyngealized"
+  | "geminate"
+  | "ejective"
+  | "breathy"
+  | "velarized"
+  | "prenasalized"
+  | "syllabic"
+  | "dental"
+  | "unreleased";
+
+export interface ConsonantModifierDef {
+  id: ConsonantModifierId;
+  symbol: string;
+  tier: "core" | "extended";
+}
+
+export const CONSONANT_MODIFIERS: readonly ConsonantModifierDef[] = [
+  { id: "aspirated", symbol: "ʰ", tier: "core" },
+  { id: "palatalized", symbol: "ʲ", tier: "core" },
+  { id: "labialized", symbol: "ʷ", tier: "core" },
+  { id: "pharyngealized", symbol: "ˤ", tier: "core" },
+  { id: "geminate", symbol: "ː", tier: "core" },
+  { id: "ejective", symbol: "ʼ", tier: "core" },
+  { id: "breathy", symbol: "ʱ", tier: "extended" },
+  { id: "velarized", symbol: "ˠ", tier: "extended" },
+  { id: "prenasalized", symbol: "ᵐ/ⁿ/ᵑ", tier: "extended" },
+  { id: "syllabic", symbol: "◌̩", tier: "extended" },
+  { id: "dental", symbol: "◌̪", tier: "extended" },
+  { id: "unreleased", symbol: "̚", tier: "extended" },
+];
+
+const BILABIAL_LABIODENTAL_BASES = new Set(["p", "b", "ɸ", "β", "f", "v", "ɓ", "pɸ", "bβ", "p̪", "b̪", "p̪f", "b̪v"]);
+const RETROFLEX_BASES = new Set(["ʈ", "ɖ", "ʂ", "ʐ", "tʂ", "dʐ", "ᶑ", "ɽ", "ɻ", "ɭ"]);
+const PALATAL_BASES = new Set(["c", "ɟ", "ç", "ʝ", "ɕ", "ʑ", "tɕ", "dʑ", "ʄ", "cç", "ɟʝ"]);
+const VELAR_BASES = new Set(["k", "ɡ", "g", "x", "ɣ", "kx", "ɡɣ", "ɠ", "k͡p", "ɡ͡b"]);
+const UVULAR_BASES = new Set(["q", "ɢ", "χ", "ʁ", "qχ", "ɢʁ", "ʛ", "q͡p"]);
+
+/** 根据基础辅音发音部位选择同部位前鼻化前缀（ᵐ / ⁿ / ᶯ / ᶮ / ᵑ / ᶰ） */
+export function prenasalPrefixFor(base: string): string {
+  if (BILABIAL_LABIODENTAL_BASES.has(base)) return "ᵐ";
+  if (RETROFLEX_BASES.has(base)) return "ᶯ";
+  if (PALATAL_BASES.has(base)) return "ᶮ";
+  if (VELAR_BASES.has(base)) return "ᵑ";
+  if (UVULAR_BASES.has(base)) return "ᶰ";
+  return "ⁿ";
+}
+
+/** 对基础辅音应用 IPA 修饰符，统一返回 NFC 规范化结果 */
+export function applyConsonantModifier(base: string, modifierId: ConsonantModifierId): string {
+  switch (modifierId) {
+    case "aspirated":
+      return `${base}ʰ`.normalize("NFC");
+    case "breathy":
+      return `${base}ʱ`.normalize("NFC");
+    case "palatalized":
+      return `${base}ʲ`.normalize("NFC");
+    case "labialized":
+      return `${base}ʷ`.normalize("NFC");
+    case "pharyngealized":
+      return `${base}ˤ`.normalize("NFC");
+    case "velarized":
+      return `${base}ˠ`.normalize("NFC");
+    case "geminate":
+      return `${base}ː`.normalize("NFC");
+    case "ejective":
+      return base.endsWith("ʼ") ? base : `${base}ʼ`.normalize("NFC");
+    case "prenasalized":
+      return `${prenasalPrefixFor(base)}${base}`.normalize("NFC");
+    case "syllabic":
+      return `${base}\u0329`.normalize("NFC");
+    case "dental":
+      return `${base}\u032A`.normalize("NFC");
+    case "unreleased":
+      return `${base}\u031A`.normalize("NFC");
+  }
+}

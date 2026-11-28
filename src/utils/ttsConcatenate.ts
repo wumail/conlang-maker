@@ -5,6 +5,7 @@
  */
 import { IPA_AUDIO_MAP } from "./ipaAudio";
 import { tokenizePhonemes } from "./phonemeTokenizer";
+import { basePhoneme } from "../core/engines/syllabifier";
 
 const BASE = "/ipa_audio/";
 /** 音素之间的间隔（毫秒）*/
@@ -34,7 +35,7 @@ export async function playIpaConcatenated(
   for (const token of tokens) {
     if (controller.signal.aborted) return;
 
-    const filename = IPA_AUDIO_MAP[token];
+    const filename = IPA_AUDIO_MAP[token] ?? IPA_AUDIO_MAP[basePhoneme(token)];
     if (!filename) continue;
 
     const url = BASE + encodeURIComponent(filename).replace(/%2F/g, "/");

@@ -90,17 +90,60 @@ export function useIpaCategoryLabels(): Record<string, string> {
   );
 }
 
-/** 协同调音子分类（CO_ARTICULATED_DATA.subcategory） */
+/** 协同调音 / 非肺音子分类（NON_PULMONIC_DATA / CO_ARTICULATED_DATA.subcategory） */
 export function useIpaSubcategoryLabels(): Record<string, string> {
   const { t } = useTranslation();
   return useMemo(
     () => ({
+      plain: t("phonology.inventory.subcategories.plain"),
+      nasal: t("phonology.inventory.subcategories.nasal"),
       stop: t("phonology.inventory.subcategories.stop"),
       fricative: t("phonology.inventory.subcategories.fricative"),
       affricate: t("phonology.inventory.subcategories.affricate"),
       lateral: t("phonology.inventory.subcategories.lateral"),
       voiced: t("phonology.inventory.subcategories.voiced"),
       voiceless: t("phonology.inventory.subcategories.voiceless"),
+    }),
+    [t],
+  );
+}
+
+/** 元音修饰行标签（VOWEL_MODIFIERS） */
+export function useVowelModifierLabels(): Record<string, string> {
+  const { t } = useTranslation();
+  return useMemo(
+    () => ({
+      long: t("phonology.inventory.vowelModLabels.long"),
+      halfLong: t("phonology.inventory.vowelModLabels.halfLong"),
+      nasalized: t("phonology.inventory.vowelModLabels.nasalized"),
+      nasalizedLong: t("phonology.inventory.vowelModLabels.nasalizedLong"),
+      extraShort: t("phonology.inventory.vowelModLabels.extraShort"),
+      rhotacized: t("phonology.inventory.vowelModLabels.rhotacized"),
+      breathy: t("phonology.inventory.vowelModLabels.breathy"),
+      creaky: t("phonology.inventory.vowelModLabels.creaky"),
+      voiceless: t("phonology.inventory.vowelModLabels.voiceless"),
+    }),
+    [t],
+  );
+}
+
+/** 辅音修饰行标签（CONSONANT_MODIFIERS） */
+export function useConsonantModifierLabels(): Record<string, string> {
+  const { t } = useTranslation();
+  return useMemo(
+    () => ({
+      aspirated: t("phonology.inventory.consonantModLabels.aspirated"),
+      palatalized: t("phonology.inventory.consonantModLabels.palatalized"),
+      labialized: t("phonology.inventory.consonantModLabels.labialized"),
+      pharyngealized: t("phonology.inventory.consonantModLabels.pharyngealized"),
+      geminate: t("phonology.inventory.consonantModLabels.geminate"),
+      ejective: t("phonology.inventory.consonantModLabels.ejective"),
+      breathy: t("phonology.inventory.consonantModLabels.breathy"),
+      velarized: t("phonology.inventory.consonantModLabels.velarized"),
+      prenasalized: t("phonology.inventory.consonantModLabels.prenasalized"),
+      syllabic: t("phonology.inventory.consonantModLabels.syllabic"),
+      dental: t("phonology.inventory.consonantModLabels.dental"),
+      unreleased: t("phonology.inventory.consonantModLabels.unreleased"),
     }),
     [t],
   );
